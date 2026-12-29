@@ -1,0 +1,17 @@
+# Android / Gradle
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
+
+# Signing keys and their passwords: never commit these
+*.jks
+*.keystore
+keystore.properties
+
+# Editors and macOS
+.idea/
+*.iml
+.DS_Store

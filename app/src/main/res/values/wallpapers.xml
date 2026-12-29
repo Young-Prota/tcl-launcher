@@ -1,0 +1,21 @@
+<!-- Made by tools/make_wallpapers.py from the file names in references/. -->
+<resources>
+    <integer-array name="wallpaper_hours">
+        <item>5</item>
+        <item>9</item>
+        <item>17</item>
+        <item>19</item>
+    </integer-array>
+    <array name="wallpapers">
+        <item>@drawable/wallpaper_05</item>
+        <item>@drawable/wallpaper_09</item>
+        <item>@drawable/wallpaper_17</item>
+        <item>@drawable/wallpaper_19</item>
+    </array>
+    <array name="wallpapers_blurred">
+        <item>@drawable/wallpaper_05_blurred</item>
+        <item>@drawable/wallpaper_09_blurred</item>
+        <item>@drawable/wallpaper_17_blurred</item>
+        <item>@drawable/wallpaper_19_blurred</item>
+    </array>
+</resources>

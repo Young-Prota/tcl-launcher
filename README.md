@@ -10,6 +10,8 @@ An ad-free home screen for a TCL Google TV, version 0.16. It opens when you pres
 
 **Made for and tested on one TV only,** a TCL Q7 with Android 14. Read [Compatibility](docs/COMPATIBILITY.md) before you install it on anything else.
 
+**Download:** the signed APK, its checksum and the release notes are on the [releases page](https://github.com/Young-Prota/tcl-launcher/releases). The project is provided as is, without warranty.
+
 | Guide | Contents |
 |---|---|
 | [Install](docs/INSTALL.md) | Requirements, first installation, updates |
@@ -36,4 +38,4 @@ The Home helper is an Android accessibility service. It receives the names of wi
 
 ## Credits and license
 
-Adapted code, libraries and photo credits are in [THIRD_PARTY.md](THIRD_PARTY.md). No license has been chosen for the rest of this project, so it is shared for private use only: ask before passing it on. This project is not affiliated with TCL or Google.
+Adapted code, libraries and photo credits are in [THIRD_PARTY.md](THIRD_PARTY.md). The rest of this project is publicly available to view and download, but it has no license yet, so it is not open source. This project is not affiliated with TCL or Google.

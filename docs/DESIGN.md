@@ -7,9 +7,16 @@ A restrained interface inspired by Apple TV and Liquid Glass, with much empty sp
 - A stationary sidebar with clock and date, Search, Apps, Settings, Inputs and Network. Apps opens first.
 - Apps opens with its rows in the lower half, so the upper half shows the wallpaper. Rows then scroll over the full height, with the focused row in the middle. Moving sideways never scrolls vertically.
 - Favorites, Recents and All apps. Empty sections are hidden. The Store is first in All apps and never in Recents.
+- Hidden apps use the same grid as All apps. OK opens a menu with only "Restore app" and "Cancel". With none hidden, the screen says how to hide one.
+- Search lists visible apps before hidden ones, which have "Hidden" under their name. Opening one leaves it hidden and out of Recents.
+- Inputs are square cards on the app columns. A connected port has a small green dot; an empty one is dimmed but still opens. The status is only what the TV reports.
 - Lists are transparent rows with icon, label and value. Only the focused row gets glass.
 - Every element has a visible label.
 - Holding OK opens the app menu. "Cancel" is always last and returns to the same app, like Back.
+- Back goes one level at a time: keyboard, menu or Hidden apps, then the section's entry in the sidebar, then Apps in the sidebar.
+- Entering a section from the sidebar starts at its first item, scrolled to the top. The search text and results stay.
+- Entering Search opens the keyboard. After Back closes it, it stays closed until OK or until Search is entered again from another section.
+- Every text comes from string resources. The date and clock use the language of the texts.
 
 ## Measurements
 

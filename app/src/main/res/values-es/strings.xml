@@ -2,10 +2,14 @@
     <string name="app_name">Launcher</string>
     <string name="home_service">Launcher: abrir en Inicio</string>
     <string name="home_service_description">Abre este launcher cuando aparece la pantalla de inicio de Google TV. Solo ve qué pantalla se abre. No lee la pantalla ni recibe los botones del control remoto.</string>
+    <!-- The language of this file, for dates. -->
+    <string name="language">es</string>
+    <string name="hdmi">HDMI %1$d</string>
     <string name="inputs">Entradas</string>
     <string name="more_inputs">Más entradas</string>
     <string name="connected">Conectado</string>
-    <string name="not_connected">Sin señal</string>
+    <string name="not_connected">Sin conexión</string>
+    <string name="status_unknown">Estado no disponible</string>
     <string name="network">Red</string>
     <string name="ethernet">Ethernet</string>
     <string name="offline">Sin red</string>
@@ -39,8 +43,11 @@
     <string name="home_full">Favoritas admite %1$d apps. Quita una primero.</string>
     <string name="installed_apps">Apps instaladas</string>
     <string name="hide">Ocultar app</string>
+    <string name="hidden">Oculta</string>
     <string name="hidden_apps">Apps ocultas</string>
-    <string name="unhide">Mostrar</string>
     <string name="hidden_done">%1$s está oculta. Puedes mostrarla en Ajustes &gt; Apps ocultas.</string>
-    <string name="hidden_none">No hay apps ocultas. Mantén OK sobre una app para ocultarla.</string>
+    <string name="hidden_none">No hay apps ocultas</string>
+    <string name="hidden_none_hint">Mantén OK sobre una app para ocultarla.</string>
+    <string name="hidden_hint">Pulsa OK sobre una app para restaurarla.</string>
+    <string name="restore">Restaurar app</string>
 </resources>

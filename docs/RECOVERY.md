@@ -54,7 +54,7 @@ adb -s <TV> shell "appops set dev.prota.launcher AUTO_START default; appops set 
 | Home opens Google TV after a restart | Wait two minutes, press Home. If it stays, repeat step 4, then step 3 |
 | Home opens Google TV since a TV update | Check the name of Google's home screen with the last command of step 1. If it changed, see "Other TVs" in [Customize](CUSTOMIZE.md) |
 | Scrolling stutters | Run the compile command in step 2, then restart the TV |
-| An app is missing | Settings > Hidden apps |
+| An app is missing | Settings > Hidden apps: press OK on it and choose Restore app |
 | `adb` finds no TV | Wake the TV with the remote. Its network switches off in standby |
 | Nothing responds | Unplug the TV for a minute. Then use way 1 or 2 above |
 

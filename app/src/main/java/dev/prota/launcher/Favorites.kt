@@ -25,11 +25,11 @@ object Favorites {
         else -> list
     }
 
-    /** Ignores case and accents. Names that start with the text come first. */
-    fun search(query: String, apps: List<App>): List<App> {
+    /** Ignores case and accents. Visible apps come first, and in each group the names that start with the text. */
+    fun search(query: String, apps: List<App>, hidden: (App) -> Boolean = { false }): List<App> {
         val text = plain(query.trim())
         if (text.isEmpty()) return emptyList()
-        return apps.filter { text in plain(it.label) }.sortedBy { !plain(it.label).startsWith(text) }
+        return apps.filter { text in plain(it.label) }.sortedWith(compareBy({ hidden(it) }, { !plain(it.label).startsWith(text) }))
     }
 
     fun matches(query: String, text: String) = plain(query.trim()) in plain(text)

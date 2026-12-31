@@ -2,7 +2,7 @@
 
 ## On the TV
 
-Hold OK on an app to add it to Favorites, move it, hide it or uninstall it. Hidden apps come back in Settings > Hidden apps. The Store is fixed: first in All apps, never hidden or moved.
+Hold OK on an app to add it to Favorites, move it, hide it or uninstall it. To bring one back, press OK on it in Settings > Hidden apps, or hold OK on it in Search, and choose Restore app. The Store is fixed: first in All apps, never hidden or moved.
 
 Everything else needs a change in the source and your own build, see [How it works](HOW_IT_WORKS.md). Paths below are inside `app/src/main/`, Kotlin files in `java/dev/prota/launcher/`.
 
@@ -42,9 +42,9 @@ If you change `CardWidth`, check `COLUMNS` and `Gap` too: the row has to fit in 
 | Limits for Favorites and Recents | `Favorites.kt`: `MAX`, `RECENTS` |
 | Apps that never appear | `Model.kt`: `neverListed` |
 | Sidebar entries | `Screens.kt`: `Section` |
-| Settings, inputs and network rows | `Screens.kt`: `settingsRows`, `inputRows`, `networkRows`. Keep `HIDDEN_ROW` equal to the position of Hidden apps, counted from 0 |
+| Settings, inputs and network rows | `Screens.kt`: `settingsRows`, `inputRows`, `networkRows`; the HDMI cards are in `Inputs`. Keep `HIDDEN_ROW` equal to the position of Hidden apps, counted from 0 |
 | Which TV screen each row opens | `Links.kt` |
-| Texts | `res/values/strings.xml` (English), `res/values-es/strings.xml` (Spanish). For another language, copy the file to `res/values-<code>/` |
+| Texts | `res/values/strings.xml` (English), `res/values-es/strings.xml` (Spanish). For another language, copy the file to `res/values-<code>/` and set its `language` text to that code, which also sets the language of the date |
 | App banner | `res/drawable/banner.xml` |
 
 ## Other TVs

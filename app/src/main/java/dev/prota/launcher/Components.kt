@@ -3,8 +3,10 @@ package dev.prota.launcher
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -46,6 +49,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.ClickableSurfaceDefaults
@@ -60,13 +64,13 @@ import androidx.tv.material3.Text
 class FocusMemory(private val inKey: () -> Boolean) {
     private val requesters = mutableMapOf<String, FocusRequester>()
     private var last: String? = null
-    private var content: String? = null
 
     /** Goes up when the focus landed somewhere nobody asked for. */
     var strays by mutableIntStateOf(0)
         private set
 
     fun isOn(key: String) = last == key
+    val inSidebar get() = last?.startsWith("side:") == true
 
     /** The list this item belongs to, such as "fav". */
     val list get() = last?.substringBefore(':')
@@ -84,15 +88,10 @@ class FocusMemory(private val inKey: () -> Boolean) {
         return true
     }
 
-    private fun remember(key: String) {
-        last = key
-        if (!key.startsWith("side:")) content = key
-    }
+    private fun remember(key: String) { last = key }
 
     fun request(key: String) = runCatching { requester(key).requestFocus() }.getOrDefault(false)
-    fun enterContent(first: String) = content?.let(::request) == true || request(first)
-    fun forgetContent() { content = null }
-    fun forget() { last = null; content = null }
+    fun forget() { last = null }
 
     suspend fun restore(first: String) {
         withFrameNanos { }
@@ -155,48 +154,90 @@ private fun Modifier.okKey(enabled: Boolean, onHold: () -> Unit, onPress: () -> 
     }
 }
 
+/** The body of every card: glass, growth, outline and sheen. Without [onHold], holding OK is a normal press. */
+@Composable
+private fun CardSurface(
+    memory: FocusMemory, key: String, enabled: Boolean, modifier: Modifier, height: Dp, lift: State<Float>, fill: Float,
+    onFocus: (Boolean) -> Unit, onHold: (() -> Unit)?, onClick: () -> Unit, content: @Composable BoxScope.() -> Unit,
+) = Surface(
+    onClick,
+    modifier.size(CardWidth, height)
+        .graphicsLayer {
+            val scale = 1f + CARD_GROWTH * lift.value
+            scaleX = scale; scaleY = scale
+        }
+        .focusOutline(lift)
+        .then(if (onHold == null) Modifier else Modifier.okKey(enabled, onHold, onClick))
+        .remembered(memory, key) { onFocus(it); if (it) memory.focused(key) },
+    enabled = enabled,
+    shape = ClickableSurfaceDefaults.shape(CardShape),
+    colors = ClickableSurfaceDefaults.colors(
+        containerColor = Color.White.copy(alpha = fill), focusedContainerColor = Color.White.copy(alpha = 0.24f),
+        pressedContainerColor = Color.White.copy(alpha = 0.24f), disabledContainerColor = Color.White.copy(alpha = fill),
+        contentColor = Color.White, focusedContentColor = Color.White, pressedContentColor = Color.White, disabledContentColor = Color.White,
+    ),
+    scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+) {
+    Box(
+        Modifier.fillMaxSize().drawWithContent {
+            drawContent()
+            if (lift.value > 0f) drawRect(cardSheen, alpha = lift.value)
+        },
+        Alignment.Center, content = content,
+    )
+}
+
+@Composable
+private fun CardLabel(text: String, focused: Boolean, lift: State<Float>) = Text(
+    text, Modifier.fillMaxWidth().padding(top = 8.dp).graphicsLayer { translationY = 4.dp.toPx() * lift.value }, color = Color.White.copy(alpha = if (focused) 1f else 0.92f),
+    fontSize = 12.sp, lineHeight = 15.sp, fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Normal,
+    textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis, style = OnPhoto,
+)
+
 @Composable
 fun AppCard(
     memory: FocusMemory, key: String, app: App, enabled: Boolean, modifier: Modifier,
-    onLongClick: () -> Unit, onClick: () -> Unit,
+    onLongClick: () -> Unit, note: String? = null, onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
     val lift = lift(focused)
     Column(Modifier.width(CardWidth).padding(top = 10.dp, bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Surface(
-            onClick,
-            modifier.size(CardWidth, CardHeight)
-                .graphicsLayer {
-                    val scale = 1f + CARD_GROWTH * lift.value
-                    scaleX = scale; scaleY = scale
-                }
-                .focusOutline(lift)
-                .okKey(enabled, onLongClick, onClick)
-                .remembered(memory, key) { focused = it; if (it) memory.focused(key) },
-            enabled = enabled,
-            shape = ClickableSurfaceDefaults.shape(CardShape),
-            colors = ClickableSurfaceDefaults.colors(
-                containerColor = Color.White.copy(alpha = 0.10f), focusedContainerColor = Color.White.copy(alpha = 0.24f),
-                pressedContainerColor = Color.White.copy(alpha = 0.24f), disabledContainerColor = Color.White.copy(alpha = 0.10f),
-            ),
-            scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-        ) {
-            Box(
-                Modifier.fillMaxSize().drawWithContent {
-                    drawContent()
-                    if (lift.value > 0f) drawRect(cardSheen, alpha = lift.value)
-                },
-                Alignment.Center,
-            ) {
-                if (app.banner != null) Image(app.banner, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                else app.icon?.let { Image(it, null, Modifier.size(38.dp)) }
-            }
+        CardSurface(memory, key, enabled, modifier, CardHeight, lift, 0.10f, { focused = it }, onLongClick, onClick) {
+            if (app.banner != null) Image(app.banner, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else app.icon?.let { Image(it, null, Modifier.size(38.dp)) }
         }
-        Text(
-            app.label, Modifier.fillMaxWidth().padding(top = 8.dp).graphicsLayer { translationY = 4.dp.toPx() * lift.value }, color = Color.White.copy(alpha = if (focused) 1f else 0.92f),
-            fontSize = 12.sp, lineHeight = 15.sp, fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Normal,
-            textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis, style = OnPhoto,
-        )
+        CardLabel(app.label, focused, lift)
+        if (note != null) CardNote(note, lift)
+    }
+}
+
+/** [connected] true shows the green dot, false dims the card, null does neither. */
+class InputCard(val icon: Int, val label: String, val detail: String?, val connected: Boolean?, val onClick: () -> Unit)
+
+private val ConnectedGreen = Color(0xFF34C759)
+
+/** The quiet second line: an input's status, or that an app is hidden. */
+@Composable
+private fun CardNote(text: String, lift: State<Float>) = Text(
+    text, Modifier.fillMaxWidth().padding(top = 1.dp).graphicsLayer { translationY = 4.dp.toPx() * lift.value },
+    color = Color.White.copy(alpha = 0.82f), fontSize = 11.sp, lineHeight = 14.sp,
+    textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis, style = OnPhoto,
+)
+
+@Composable
+fun SquareCard(memory: FocusMemory, key: String, card: InputCard, enabled: Boolean, modifier: Modifier) {
+    var focused by remember { mutableStateOf(false) }
+    val lift = lift(focused)
+    val dim = if (card.connected == false) 0.55f else 1f
+    Column(Modifier.width(CardWidth).padding(top = 10.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        CardSurface(memory, key, enabled, modifier, CardWidth, lift, 0.16f, { focused = it }, null, card.onClick) {
+            Icon(painterResource(card.icon), null, Modifier.size(72.dp).graphicsLayer { alpha = dim })
+            if (card.connected == true) Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(8.dp).background(ConnectedGreen, CircleShape))
+        }
+        Column(Modifier.graphicsLayer { alpha = if (focused || dim == 1f) 1f else 0.85f }) {
+            CardLabel(card.label, focused, lift)
+            if (card.detail != null) CardNote(card.detail, lift)
+        }
     }
 }
 

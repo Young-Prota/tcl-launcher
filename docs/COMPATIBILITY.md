@@ -20,22 +20,25 @@ One TV: TCL Q7 (Q77K, device G08) with Google TV, Android 14, a 32-bit MediaTek 
 - It returns after standby and after a full restart.
 - The remote's app buttons keep working, because Google TV stays enabled.
 
-## Known limits
+## Known limitations
 
 - **Google TV is still there.** The launcher opens on top of it. On Home, Google's screen is covered by the wallpaper; a faint frame can still show.
 - **Google or TCL updates can break it.** If Google renames its home screen, Home opens Google TV until `HomeGuard.kt` is changed. A TCL system update could reset auto-start.
 - **Force stop switches the Home helper off** until it is enabled again.
 - **Press Home and an app button within about a quarter of a second** and the launcher can win over the app.
 - **Recents** only lists apps opened from the launcher.
-- **Hidden apps** are hidden only in the launcher. Google TV and the remote's buttons can still open them.
+- **Hidden apps** are hidden only in the launcher, and its search still finds them. Google TV and the remote's buttons can still open them.
+- **HDMI status** only says whether something is plugged in, as the TV reports it. It does not say whether a picture arrives. A device name appears only if the device announces itself and the TV passes the name on. The name of a sound bar is never available to the launcher.
 - **Uninstall** only appears for apps Android can remove. Apps that came with the TV can be hidden instead.
 - **Smoothness:** single moves run at 60 frames per second on the tested TV. In very fast automated scrolling, roughly 2% to 16% of frames were late, depending on what else the TV was doing. An installation that was not compiled stutters clearly.
-- **Languages:** English and Spanish. Other languages show English.
+- **Languages:** English and Spanish. Other languages show English. App names come from the apps, and words inside their banners are pictures.
 - **No automatic updates.** The app has no internet access.
 
 ## Not tested
 
-- The picture from a real device on HDMI 1 to 3.
+- The picture from a real device on HDMI 1 to 3, plugging a device in or out while Inputs is open, and a device name on an HDMI card.
+- Changing the TV's language while the launcher is running.
+- Updating from the released 0.16 to 1.0 on a TV. Both have the same app name and key, and the saved data has the same format. On the tested TV, which uses a development key, updates kept everything.
 - The microphone button and Google Assistant. The launcher does not touch them.
 - Several Google TV profiles, and kids' profiles.
 - `tools/install.sh` in this shared form was only checked on a computer. The commands inside it are the ones used on the tested TV.

@@ -6,7 +6,7 @@ Read [Compatibility](COMPATIBILITY.md) and [Recovery](RECOVERY.md) first. Allow 
 
 - A TCL TV with Google TV and **Android 14 or newer**. Android refuses the installation on older versions.
 - A computer on the same network with `adb`, from Google's [Platform-Tools](https://developer.android.com/tools/releases/platform-tools).
-- `tcl-launcher-v0.16.apk` from this repository's release, or your own build (see [How it works](HOW_IT_WORKS.md)).
+- `tcl-launcher-v1.0.apk` from this repository's release, or your own build (see [How it works](HOW_IT_WORKS.md)).
 
 Check the download against the SHA-256 value in the release notes: `shasum -a 256 <file>` on a Mac, `sha256sum <file>` on Linux, `certutil -hashfile <file> SHA256` on Windows.
 
@@ -37,13 +37,13 @@ In all commands, replace `<TV>` with your TV's address and port, for example the
 On a Mac or Linux:
 
 ```bash
-tools/install.sh <TV> path/to/tcl-launcher-v0.16.apk
+tools/install.sh <TV> path/to/tcl-launcher-v1.0.apk
 ```
 
 On Windows, or by hand. The second command compiles the app; without it, scrolling stutters:
 
 ```bash
-adb -s <TV> install -r tcl-launcher-v0.16.apk
+adb -s <TV> install -r tcl-launcher-v1.0.apk
 adb -s <TV> shell cmd package compile -m speed -f dev.prota.launcher
 ```
 
@@ -91,7 +91,7 @@ Turn debugging off again in Developer options if you do not need it.
 
 ## Updates
 
-Run step 2 again with the new APK. Favorites, recents and hidden apps stay. If Home opens Google TV afterwards, restart the TV once.
+Run step 2 again with the new APK, also from version 0.16. Favorites, recents and hidden apps stay. If Home opens Google TV afterwards, restart the TV once.
 
 An update must be signed with the same key as the installed app. If Android reports `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, the two were signed by different people: uninstall the old one first, then repeat steps 2 to 4. That erases favorites, recents and hidden apps.
 

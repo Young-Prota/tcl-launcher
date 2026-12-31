@@ -17,8 +17,8 @@ android {
         applicationId = "dev.prota.launcher"
         minSdk = 34
         targetSdk = 34
-        versionCode = 16
-        versionName = "0.16"
+        versionCode = 28
+        versionName = "1.0"
     }
     signingConfigs {
         if (keyFile.exists()) create("release") {

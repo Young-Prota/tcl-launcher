@@ -77,6 +77,17 @@ class LogicTest {
         assertEquals(emptyList<App>(), Favorites.search(" ", apps))
     }
 
+    @Test fun `search puts visible apps before hidden ones and keeps the ranking in each group`() {
+        val apps = listOf("A tele", "B tele", "Tele A", "Tele B").map { App(it, it, Intent(), null, null, false) }
+        val hidden = setOf("A tele", "Tele A")
+        assertEquals(listOf("Tele B", "B tele", "Tele A", "A tele"), Favorites.search("tele", apps) { it.label in hidden }.map { it.label })
+    }
+
+    @Test fun `inputs only count as connected when the TV says so`() {
+        // 0 connected, 1 standby (this TV's unplugged), 2 disconnected.
+        assertEquals(listOf(true, false, false, null, null), listOf(0, 1, 2, 9, null).map { Input.connected(it) })
+    }
+
     @Test fun `favorites`() {
         assertEquals(listOf("com.netflix.ninja", "a", "b"), Favorites.defaults(listOf("a", "b", "com.netflix.ninja")))
         val full = List(Favorites.MAX) { "$it" }

@@ -38,6 +38,8 @@ class MainActivity : ComponentActivity() {
     val field = TextFieldState()
     /** Asks the search field to open the keyboard once it has the focus. */
     var typing by mutableStateOf(false)
+    /** The keyboard opens by itself once per visit to Search, so it stays closed after Back. */
+    private var keyboardOffered = false
     private var inKey = false
     val focus = FocusMemory { inKey }
     val menuFocus = FocusMemory { inKey }
@@ -59,6 +61,10 @@ class MainActivity : ComponentActivity() {
         private set
     /** Goes up each time Home is pressed, to put the focus back on the first app. */
     var homePresses by mutableIntStateOf(0)
+        private set
+
+    /** Goes up each time a section is entered from the sidebar, to bring its lists back to the top. */
+    var entries by mutableIntStateOf(0)
         private set
 
     private val clock = object : BroadcastReceiver() {
@@ -102,12 +108,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            // Home is the last screen, so Back never leaves it.
+            // One level at a time: menu, hidden apps, section, sidebar, Apps. Home is the last screen, so Back never leaves it.
             override fun handleOnBackPressed() {
                 when {
                     menuFor != null -> menuFor = null
-                    showHidden -> closeHidden()
-                    else -> goHome()
+                    !focus.inSidebar -> if (showHidden) closeHidden() else focus.request(sideKey(section))
+                    section != Section.APPS -> {
+                        field.clearText()
+                        focus.request(sideKey(Section.APPS))
+                    }
                 }
             }
         })
@@ -136,6 +145,7 @@ class MainActivity : ComponentActivity() {
         showHidden = false
         field.clearText()
         typing = false
+        keyboardOffered = false
         focus.forget()
         homePresses++
     }
@@ -162,10 +172,11 @@ class MainActivity : ComponentActivity() {
         }, RECEIVER_NOT_EXPORTED)
         @Suppress("DEPRECATION") // Only sending it is restricted.
         registerReceiver(homeUsed, IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS), RECEIVER_NOT_EXPORTED)
-        model.loadInputs()
+        model.watchInputs(Handler(Looper.getMainLooper()))
     }
 
     override fun onStop() {
+        model.stopInputs()
         unregisterReceiver(homeUsed)
         unregisterReceiver(clock)
         super.onStop()
@@ -194,11 +205,31 @@ class MainActivity : ComponentActivity() {
         section = which
         showHidden = false
         typing = false
-        focus.forgetContent()
+        keyboardOffered = false
     }
 
+    /**
+     * From the sidebar into the section, always at its top and first item. In Search, OK always opens the keyboard,
+     * moving right only the first time.
+     * @return whether the focus moved already. Otherwise it follows once the list is back at its top.
+     */
+    fun enterSection(ok: Boolean): Boolean {
+        entries++
+        if (section != Section.SEARCH) {
+            focus.aim(firstKey(this))
+            return false
+        }
+        val moved = focus.request(firstKey(this))
+        if (moved && (ok || !keyboardOffered)) {
+            keyboardOffered = true
+            typing = true
+        }
+        return moved
+    }
+
+    /** A hidden app, found in Search, stays hidden and out of Recents. */
     fun launchApp(app: App) {
-        if (open(app.intent)) model.opened(app.packageName)
+        if (open(app.intent) && !model.isHidden(app)) model.opened(app.packageName)
     }
 
     fun open(intent: Intent) = try {
@@ -229,12 +260,12 @@ class MainActivity : ComponentActivity() {
         val row = when (focus.list) {
             "fav" -> model.homeApps
             "rec" -> model.recentApps
-            "find" -> Favorites.search(field.text.toString(), model.apps)
             else -> model.apps
         }
-        val next = Favorites.neighbor(row.map { it.packageName }, app.packageName)?.let { "${focus.list}:$it" }
+        // Search still shows the app, so the focus stays on it. Elsewhere the card goes away.
+        val next = if (focus.list == "find") app.packageName else Favorites.neighbor(row.map { it.packageName }, app.packageName)
         model.setHidden(app.packageName, true)
-        focus.aim(next ?: firstKey(this))
+        focus.aim(next?.let { "${focus.list}:$it" } ?: firstKey(this))
         toast(getString(R.string.hidden_done, app.label))
     }
 
@@ -242,14 +273,14 @@ class MainActivity : ComponentActivity() {
     fun unhide(app: App) {
         val next = Favorites.neighbor(model.hiddenApps.map { it.packageName }, app.packageName)
         model.setHidden(app.packageName, false)
-        if (next == null) closeHidden() else focus.aim("hid:$next")
+        if (!showHidden) return focus.aim("find:${app.packageName}")
+        focus.aim(next?.let { "hid:$it" } ?: NO_HIDDEN)
     }
 
     fun openHidden() {
-        val first = model.hiddenApps.firstOrNull() ?: return toast(getString(R.string.hidden_none))
         show(Section.SETTINGS)
         showHidden = true
-        focus.aim("hid:${first.packageName}")
+        focus.aim(firstKey(this))
     }
 
     private fun closeHidden() {

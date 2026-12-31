@@ -25,7 +25,21 @@ class App(
     val banner: ImageBitmap?, val icon: ImageBitmap?, val removable: Boolean,
 )
 
-class Input(val id: String, val number: Int, val name: String?, val state: Int)
+/** [connected] is what the TV itself reports, or null when it reports nothing. Never a guess. */
+class Input(val id: String, val number: Int, val name: String?, val connected: Boolean?) {
+    companion object {
+        /**
+         * This TV sets the state from the HDMI plug event: CONNECTED when something is plugged in, CONNECTED_STANDBY when
+         * not. The raw cable status it also has says "disconnected" for every port. Whether a picture arrives is only
+         * known after switching to the input.
+         */
+        fun connected(state: Int?): Boolean? = when (state) {
+            TvInputManager.INPUT_STATE_CONNECTED -> true
+            TvInputManager.INPUT_STATE_CONNECTED_STANDBY, TvInputManager.INPUT_STATE_DISCONNECTED -> false
+            else -> null
+        }
+    }
+}
 
 enum class Link { WIFI, ETHERNET, NO_INTERNET, OFFLINE }
 
@@ -34,7 +48,7 @@ class Model(private val context: Context) {
     var installed by mutableStateOf<List<App>>(emptyList())
         private set
     private var hidden by mutableStateOf<Set<String>>(emptySet())
-    /** Every list and the search start from here, so a hidden app appears in none of them. */
+    /** Every list starts from here, so a hidden app appears in none of them. Only the search also finds hidden apps. */
     val apps by derivedStateOf { installed.filter { it.packageName !in hidden } }
     val hiddenApps by derivedStateOf { installed.filter { it.packageName in hidden } }
     var favorites by mutableStateOf<List<String>>(emptyList())
@@ -61,6 +75,8 @@ class Model(private val context: Context) {
         favorites = saved ?: Favorites.defaults(loaded.map { it.packageName })
         installed = loaded
     }
+
+    fun isHidden(app: App) = app.packageName in hidden
 
     /** Hidden here only. The app itself stays installed, enabled and unchanged. */
     fun setHidden(app: String, hide: Boolean) {
@@ -114,13 +130,30 @@ class Model(private val context: Context) {
             .filter { it.isPassthroughInput && it.type == TvInputInfo.TYPE_HDMI && it.parentId == null }
             .sortedBy { it.id }
             .mapIndexed { i, input ->
+                // Players, tuners and recorders that announce themselves over HDMI-CEC appear as an input below their port.
                 val device = manager.tvInputList.firstOrNull { it.parentId == input.id }?.loadLabel(context)
                 Input(
-                    input.id, i + 1, (input.loadCustomLabel(context) ?: device)?.toString(),
-                    runCatching { manager.getInputState(input.id) }.getOrDefault(TvInputManager.INPUT_STATE_DISCONNECTED),
+                    input.id, i + 1, (input.loadCustomLabel(context) ?: device)?.toString()?.takeIf(String::isNotBlank),
+                    Input.connected(runCatching { manager.getInputState(input.id) }.getOrNull()),
                 )
             }
     }
+
+    /** Plugging something in or out, and HDMI-CEC devices that announce themselves. */
+    private val inputCallback = object : TvInputManager.TvInputCallback() {
+        override fun onInputStateChanged(inputId: String, state: Int) = loadInputs()
+        override fun onInputAdded(inputId: String) = loadInputs()
+        override fun onInputRemoved(inputId: String) = loadInputs()
+        override fun onInputUpdated(inputId: String) = loadInputs()
+        override fun onTvInputInfoUpdated(inputInfo: TvInputInfo) = loadInputs()
+    }
+
+    fun watchInputs(handler: android.os.Handler) {
+        context.getSystemService(TvInputManager::class.java)?.registerCallback(inputCallback, handler)
+        loadInputs()
+    }
+
+    fun stopInputs() { context.getSystemService(TvInputManager::class.java)?.unregisterCallback(inputCallback) }
 
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
     val networkCallback = object : ConnectivityManager.NetworkCallback() {

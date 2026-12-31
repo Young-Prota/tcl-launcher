@@ -2,10 +2,14 @@
     <string name="app_name">Launcher</string>
     <string name="home_service">Launcher: open on Home</string>
     <string name="home_service_description">Opens this launcher when Google TV\'s home screen appears. It only sees which screen opens. It does not read the screen or receive remote buttons.</string>
+    <!-- The language of this file, for dates. -->
+    <string name="language">en</string>
+    <string name="hdmi">HDMI %1$d</string>
     <string name="inputs">Inputs</string>
     <string name="more_inputs">More inputs</string>
     <string name="connected">Connected</string>
-    <string name="not_connected">No signal</string>
+    <string name="not_connected">Not connected</string>
+    <string name="status_unknown">Status unavailable</string>
     <string name="network">Network</string>
     <string name="ethernet">Ethernet</string>
     <string name="offline">Offline</string>
@@ -39,8 +43,11 @@
     <string name="home_full">Favorites holds %1$d apps. Remove one first.</string>
     <string name="installed_apps">Installed apps</string>
     <string name="hide">Hide app</string>
+    <string name="hidden">Hidden</string>
     <string name="hidden_apps">Hidden apps</string>
-    <string name="unhide">Show</string>
     <string name="hidden_done">%1$s is hidden. Bring it back in Settings &gt; Hidden apps.</string>
-    <string name="hidden_none">No hidden apps. Hold OK on an app to hide it.</string>
+    <string name="hidden_none">No hidden apps</string>
+    <string name="hidden_none_hint">Hold OK on an app to hide it.</string>
+    <string name="hidden_hint">Press OK on an app to restore it.</string>
+    <string name="restore">Restore app</string>
 </resources>
